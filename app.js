@@ -1,0 +1,163 @@
+// Capture the recovery marker before Supabase processes and may clean the URL hash.
+const initialRecoveryHash = window.location.hash;
+const seedPlayers = [
+ {id:101,name:"Player01",points:5000,avatar:"",role:"Player",joined:"2026",bio:"this is bio1",completions:["Level1","Level2","Level3"]},
+ {id:102,name:"Player02",points:4000,avatar:"",role:"Player",joined:"2026",bio:"this is bio2",completions:["Level2","Level3","Level4"]},
+ {id:103,name:"Player03",points:3000,avatar:"",role:"Player",joined:"2026",bio:"this is bio3",completions:["Level3","Level4","Level5"]},
+ {id:104,name:"Player04",points:2000,avatar:"",role:"Player",joined:"2026",bio:"this is bio4",completions:["Level4","Level5","Level6"]},
+ {id:105,name:"Player05",points:1000,avatar:"",role:"Player",joined:"2026",bio:"this is bio5",completions:["Level5","Level6","Level7"]},
+];
+const seedLevels = [
+ {id:10001,name:"Level1",creator:"Creator1",difficulty:"Extreme Demon",position:1,description:"desc of Level1",verifier:"the verifier"},
+ {id:10002,name:"Level2",creator:"Creator2",difficulty:"Extreme Demon",position:2,description:"desc of Level2",verifier:"the verifier"},
+ {id:10003,name:"Level3",creator:"Creator3",difficulty:"Extreme Demon",position:3,description:"desc of Level3",verifier:"the verifier"},
+ {id:10004,name:"Level4",creator:"Creator4",difficulty:"Insane Demon",position:4,description:"desc of Level4",verifier:"the verifier"},
+ {id:10005,name:"Level5",creator:"Creator5",difficulty:"Hard Demon",position:5,description:"desc of Level5",verifier:"the verifier"},
+ {id:10006,name:"Level6",creator:"Creator6",difficulty:"Medium Demon",position:6,description:"desc of Level6",verifier:"the verifier"},
+ {id:10007,name:"Level7",creator:"Creator7",difficulty:"Easy Demon",position:7,description:"desc of Level7",verifier:"the verifier"},
+];
+const SUPABASE_URL = "https://gjchtvefktrbxtdoqivb.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_p9Xz1wi0kdpPqk_bu3zl5w_JDRE1ETj";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let players = seedPlayers.map(x=>({...x}));
+let levels = seedLevels.map(x=>({...x}));
+let adminType = "players", editingId = null;
+let moderatorSession = false;
+let currentUser = null;
+
+async function loadDatabase(){
+  const [p,l] = await Promise.all([
+    db.from("players").select("*").order("points",{ascending:false}),
+    db.from("levels").select("*").order("position",{ascending:true})
+  ]);
+  if(p.error || l.error){
+    console.error("Supabase load error",p.error||l.error);
+    $("#connection-status").textContent="ОШИБКА ПОДКЛЮЧЕНИЯ";
+    return;
+  }
+  players=(p.data||[]).map(x=>({...x,completions:Array.isArray(x.completions)?x.completions:[]}));
+  levels=l.data||[];
+  renderAll();
+  $("#connection-status").textContent="БАЗА ПОДКЛЮЧЕНА";
+}
+async function saveRecord(table, record){
+  const {error}=await db.from(table).upsert(record);
+  if(error) throw error;
+}
+async function deleteRecord(table,id){
+  const {error}=await db.from(table).delete().eq("id",Number(id));
+  if(error) throw error;
+}
+async function checkModerator(){
+  const {data:{session}}=await db.auth.getSession();
+  currentUser=session?.user||null;
+  moderatorSession=false;
+  if(currentUser){
+    const {data,error}=await db.from("moderators").select("username").eq("user_id",currentUser.id).maybeSingle();
+    if(!error && data){moderatorSession=true;$("#open-login").textContent="Панель модератора";}
+  }
+  if(!moderatorSession) $("#open-login").textContent="Войти";
+  return moderatorSession;
+}
+const $ = s => document.querySelector(s);
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const initials = n => String(n||"?").trim().slice(0,2).toUpperCase();
+const sortedPlayers = () => [...players].sort((a,b)=>Number(b.points)-Number(a.points));
+const sortedLevels = () => [...levels].sort((a,b)=>Number(a.position)-Number(b.position));
+function avatar(p,cls="avatar"){return `<span class="${cls}">${p.avatar?`<img src="${esc(p.avatar)}" alt="">`:esc(initials(p.name))}</span>`}
+function difficultyClass(d){return d==="Insane Demon"?"insane":d==="Hard Demon"?"hard":d==="Medium Demon"?"medium":d==="Easy Demon"?"easy":""}
+function showPage(name){if(name==="admin"&&!moderatorSession){name="login"}document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const page=$("#page-"+name);if(page)page.classList.add("active");document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===name));$("#crumb").textContent=({home:"Обзор",levels:"Список уровней",players:"Рейтинг игроков",about:"О проекте",admin:"Панель модерации",login:"Вход",recovery:"Восстановление пароля",profile:"Профиль игрока","level-detail":"Информация об уровне"})[name]||"Обзор";window.scrollTo(0,0);if(name==="admin")renderAdmin()}
+function playerRow(p,i){return `<div class="table-row player-head"><span class="rank ${i<3?"top":""}">#${i+1}</span><div class="player-cell">${avatar(p)}<div><div class="player-name">${esc(p.name)}</div><div class="subline">${esc(p.role||"Player")} · ID ${esc(p.id)}</div></div></div><span class="points">${Number(p.points).toLocaleString("en-US")} <span style="color:#8b79c9">✦</span></span><span><button class="profile-link" data-profile="${esc(p.id)}">Открыть профиль ↗</button></span></div>`}
+function levelRow(l){return `<div class="table-row level-head"><span class="rank ${l.position<=3?"top":""}">#${esc(l.position)}</span><div class="level-cell"><span class="level-icon">◇</span><div style="min-width:0"><div class="level-name">${esc(l.name)}</div><div class="subline">${esc(l.verifier||"")}</div></div></div><span class="subline" style="font-size:10px">${esc(l.creator)}</span><span><span class="difficulty ${difficultyClass(l.difficulty)}">${esc(l.difficulty)}</span></span><span class="level-id">${esc(l.id)}</span></div>`}
+function renderHome(){const sp=sortedPlayers();$("#stat-levels").textContent=levels.length;$("#stat-players").textContent=players.length;$("#stat-score").textContent=sp[0]?Number(sp[0].points).toLocaleString("en-US"):"0";$("#level-count").textContent=levels.length;$("#home-players").innerHTML=sp.slice(0,5).map(playerRow).join("");$("#featured-levels").innerHTML=sortedLevels().slice(0,3).map((l,i)=>`<article class="featured-card" data-level="${l.id}"><div class="featured-art">${["◈","⬡","◇"][i]}</div><h3>${esc(l.name)}</h3><p>Автор: ${esc(l.creator)}</p><div class="featured-meta"><span class="difficulty ${difficultyClass(l.difficulty)}">${esc(l.difficulty)}</span><b>#${l.position}</b></div></article>`).join("")||'<div class="empty-state">Пока нет добавленных уровней.</div>'}
+function renderPlayers(){const q=$("#player-search").value.toLowerCase();const list=sortedPlayers().filter(p=>p.name.toLowerCase().includes(q));$("#players-list").innerHTML=list.map((p)=>playerRow(p,sortedPlayers().findIndex(x=>x.id===p.id))).join("")||'<div class="empty-state">Игроки не найдены.</div>';const top=sortedPlayers()[0];$("#leader-name").textContent=top?.name||"—";$("#leader-score").textContent=top?Number(top.points).toLocaleString("en-US"):"0"}
+function renderLevels(){const q=$("#level-search").value.toLowerCase(),d=$("#level-difficulty").value;const list=sortedLevels().filter(l=>(l.name+" "+l.creator+" "+l.id).toLowerCase().includes(q)&&(!d||l.difficulty===d));$("#levels-list").innerHTML=list.map(levelRow).join("")||'<div class="empty-state">Уровни не найдены.</div>'}
+function openProfile(id){const p=players.find(x=>String(x.id)===String(id));if(!p)return;$("#profile-content").innerHTML=`<div class="profile-hero">${avatar(p,"profile-avatar")}<div><h1>${esc(p.name)}</h1><p>${esc(p.role||"Player")} · В сообществе с ${esc(p.joined||"—")}</p></div><div class="profile-id">ID ИГРОКА<b>${esc(p.id)}</b></div></div><div class="profile-stats"><div class="profile-stat"><span>МЕСТО</span><strong>#${sortedPlayers().findIndex(x=>x.id===p.id)+1}</strong></div><div class="profile-stat"><span>ОЧКИ СООБЩЕСТВА</span><strong>${Number(p.points).toLocaleString("en-US")} ✦</strong></div><div class="profile-stat"><span>ПРОЙДЕНО УРОВНЕЙ</span><strong>${(p.completions||[]).length}</strong></div></div><div class="profile-section"><h2>Об игроке</h2><div class="panel" style="padding:16px;color:#aab5c8;font-size:11px;line-height:1.7">${esc(p.bio||"Этот игрок пока не добавил описание.")}</div></div><div class="profile-section"><h2>Пройденные уровни</h2><div class="completed-list">${(p.completions||[]).map(n=>`<div class="completed-item"><span class="level-icon">◇</span><div><b>${esc(n)}</b><small>Подтверждённое прохождение</small></div></div>`).join("")||'<div class="empty-state">Пока нет подтверждённых прохождений.</div>'}</div></div>`;showPage("profile")}
+function openLevel(id){const l=levels.find(x=>String(x.id)===String(id));if(!l)return;$("#level-detail-content").innerHTML=`<div class="profile-hero"><span class="profile-avatar">◇</span><div><div class="eyebrow">УРОВЕНЬ №${esc(l.position)}</div><h1>${esc(l.name)}</h1><p>Создатель: ${esc(l.creator)}</p></div><div class="profile-id">ID УРОВНЯ<b>${esc(l.id)}</b></div></div><div class="profile-stats"><div class="profile-stat"><span>МЕСТО В СПИСКЕ</span><strong>#${esc(l.position)}</strong></div><div class="profile-stat"><span>СЛОЖНОСТЬ</span><strong style="font-size:14px">${esc(l.difficulty)}</strong></div><div class="profile-stat"><span>ВЕРИФИКАТОР</span><strong style="font-size:14px">${esc(l.verifier||"—")}</strong></div></div><div class="profile-section"><h2>Информация об уровне</h2><div class="panel" style="padding:16px;color:#aab5c8;font-size:11px;line-height:1.7">${esc(l.description||"Описание отсутствует.")}</div></div>`;showPage("level-detail")}
+function renderAdmin(){const data=adminType==="players"?players:levels;$("#admin-title").textContent=adminType==="players"?"Управление игроками":"Управление уровнями";$("#add-record").textContent=adminType==="players"?"＋ Добавить игрока":"＋ Добавить уровень";$("#admin-records").innerHTML=data.map(x=>`<div class="admin-record"><div class="admin-record-main"><b>${esc(x.name)}</b><small>${adminType==="players"?`ID ${esc(x.id)} · ${Number(x.points).toLocaleString("ru-RU")} очков`:`№${esc(x.position)} · ID ${esc(x.id)} · ${esc(x.creator)}`}</small></div><div class="admin-record-actions"><button class="mini-button" data-edit="${esc(x.id)}">Изменить</button><button class="mini-button danger" data-delete="${esc(x.id)}">Удалить</button></div></div>`).join("")||'<div class="empty-state">Записей пока нет.</div>'}
+function field(label,name,value="",type="text",full=false,placeholder=""){return `<div class="field ${full?"full":""}"><label>${label}</label><input name="${name}" type="${type}" value="${esc(value)}" placeholder="${placeholder}" ${name==="id"?"required":""}></div>`}
+function selectField(label,name,value,options){return `<div class="field"><label>${label}</label><select name="${name}">${options.map(o=>`<option ${o===value?"selected":""}>${o}</option>`).join("")}</select></div>`}
+function openEditor(id=null){editingId=id;const isP=adminType==="players",old=(isP?players:levels).find(x=>String(x.id)===String(id))||{};$("#form-title").textContent=(id?"Изменить ":"Добавить ")+(isP?"игрока":"уровень");let html=field("ИМЯ","name",old.name||"","text",true);html+=field(isP?"ID ИГРОКА":"ID УРОВНЯ","id",old.id||"","number");if(isP){html+=field("ОЧКИ","points",old.points??0,"number");html+=field("ССЫЛКА НА АВАТАР","avatar",old.avatar||"","url");html+=field("РОЛЬ","role",old.role||"Player");html+=field("ДАТА РЕГИСТРАЦИИ","joined",old.joined||"");html+=field("ПРОЙДЕННЫЕ УРОВНИ (через запятую)","completions",(old.completions||[]).join(", "),"text",true);html+=`<div class="field full"><label>ОПИСАНИЕ</label><textarea name="bio">${esc(old.bio||"")}</textarea></div>`}else{html+=field("ПОЗИЦИЯ В СПИСКЕ","position",old.position??1,"number");html+=field("СОЗДАТЕЛЬ","creator",old.creator||"");html+=selectField("СЛОЖНОСТЬ","difficulty",old.difficulty||"Extreme Demon",["Extreme Demon","Insane Demon","Hard Demon","Medium Demon","Easy Demon"]);html+=field("ВЕРИФИКАТОР","verifier",old.verifier||"");html+=`<div class="field full"><label>ОПИСАНИЕ</label><textarea name="description">${esc(old.description||"")}</textarea></div>`}$("#form-fields").innerHTML=html;$("#admin-form-wrap").classList.remove("hidden")}
+function closeEditor(){$("#admin-form-wrap").classList.add("hidden")}
+document.addEventListener("click",e=>{const page=e.target.closest("[data-page]");if(page){showPage(page.dataset.page);return}const profile=e.target.closest("[data-profile]");if(profile){openProfile(profile.dataset.profile);return}const level=e.target.closest("[data-level]");if(level){openLevel(level.dataset.level);return}const edit=e.target.closest("[data-edit]");if(edit){openEditor(edit.dataset.edit);return}const del=e.target.closest("[data-delete]");if(del){if(confirm("Удалить эту запись?")){(async()=>{try{const table=adminType==="players"?"players":"levels";await deleteRecord(table,del.dataset.delete);if(adminType==="players")players=players.filter(x=>String(x.id)!==del.dataset.delete);else levels=levels.filter(x=>String(x.id)!==del.dataset.delete);renderAll();renderAdmin()}catch(err){alert("Не удалось удалить запись: "+err.message)}})()}return}const tab=e.target.closest("[data-admin-tab]");if(tab){adminType=tab.dataset.adminTab;document.querySelectorAll(".admin-tab").forEach(b=>b.classList.toggle("active",b===tab));renderAdmin()}});
+$("#level-search").addEventListener("input",renderLevels);$("#level-difficulty").addEventListener("change",renderLevels);$("#player-search").addEventListener("input",renderPlayers);
+$("#add-record").addEventListener("click",()=>openEditor());$("#close-modal").addEventListener("click",closeEditor);$("#cancel-modal").addEventListener("click",closeEditor);
+$("#admin-form").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const f=Object.fromEntries(new FormData(e.target));f.id=Number(f.id);
+ try{
+  if(adminType==="players"){
+    f.points=Number(f.points);f.completions=(f.completions||"").split(",").map(x=>x.trim()).filter(Boolean);
+    await saveRecord("players",f);
+    const idx=players.findIndex(x=>x.id===f.id);if(idx>=0)players[idx]=f;else players.push(f);
+  }else{
+    f.position=Number(f.position);
+    await saveRecord("levels",f);
+    const idx=levels.findIndex(x=>x.id===f.id);if(idx>=0)levels[idx]=f;else levels.push(f);
+  }
+  closeEditor();renderAll();renderAdmin();
+ }catch(err){alert("Не удалось сохранить запись: "+err.message)}
+});
+$("#open-login").addEventListener("click",()=>showPage(moderatorSession?"admin":"login"));
+
+// Password recovery: send a Supabase recovery email back to this exact site URL.
+$("#forgot-password").addEventListener("click",async()=>{
+  const email=$("#login-form").elements.email.value.trim();
+  if(!email){$("#login-error").textContent="Сначала укажите email аккаунта.";return;}
+  $("#login-error").textContent="Отправляем письмо…";
+  const redirectTo=window.location.origin+window.location.pathname;
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
+  $("#login-error").textContent=error?"Не удалось отправить письмо: "+error.message:"Письмо отправлено. Откройте ссылку из письма на этом же устройстве и в этом браузере.";
+});
+$("#recovery-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const f=Object.fromEntries(new FormData(e.target));
+  if(f.password!==f.confirm){$("#recovery-error").textContent="Пароли не совпадают.";return;}
+  $("#recovery-error").textContent="Сохраняем новый пароль…";
+  const {error}=await db.auth.updateUser({password:f.password});
+  if(error){$("#recovery-error").textContent="Не удалось изменить пароль: "+error.message;return;}
+  $("#recovery-error").textContent="Пароль изменён. Теперь можно войти с новым паролем.";
+  e.target.reset();
+  setTimeout(()=>showPage("login"),1800);
+});
+
+$("#login-form").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const data=Object.fromEntries(new FormData(e.target));
+ $("#login-error").textContent="Выполняется вход…";
+ const {error}=await db.auth.signInWithPassword({email:data.email.trim(),password:data.password});
+ if(error){$("#login-error").textContent="Ошибка входа: "+error.message;return}
+ const allowed=await checkModerator();
+ if(!allowed){
+   await db.auth.signOut();
+   $("#login-error").textContent="У этого аккаунта нет прав модератора. Обратитесь к владельцу проекта.";
+   return;
+ }
+ $("#login-error").textContent="";
+ e.target.reset();showPage("admin");
+});
+$("#logout").addEventListener("click",async()=>{await db.auth.signOut();moderatorSession=false;currentUser=null;showPage("home");$("#open-login").textContent="Войти"});
+db.auth.onAuthStateChange((_event,session)=>{
+  currentUser=session?.user||null;
+  if(!session){moderatorSession=false;$("#open-login").textContent="Войти"}
+});
+function renderAll(){renderHome();renderPlayers();renderLevels()}
+document.querySelectorAll("[id^=year]").forEach(x=>x.textContent=new Date().getFullYear());
+db.auth.onAuthStateChange((event,session)=>{
+  currentUser=session?.user||null;
+  if(event==="PASSWORD_RECOVERY") showPage("recovery");
+});
+
+// Show the recovery form immediately when the email link returns to this page.
+// Use the hash captured before Supabase's client initialization.
+const recoveryParams = new URLSearchParams(initialRecoveryHash.replace(/^#/, ""));
+if(recoveryParams.get("type")==="recovery" ||
+   recoveryParams.has("access_token") && recoveryParams.get("type")==="recovery") {
+  showPage("recovery");
+}
+
+(async()=>{
+  await checkModerator();
+  await loadDatabase();
+  if(moderatorSession) $("#open-login").textContent="Панель модератора";
+})();

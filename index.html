@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101522">
+  <meta name="description" content="EROGDPS List — список уровней и рейтинг игроков сообщества.">
+  <title>EROGDPS List</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" data-page="home">
+        <span class="brand-mark">E</span>
+        <span><b>ERO<span>GDPS</span></b><small>СПИСОК СООБЩЕСТВА</small></span>
+      </a>
+      <div class="side-label">МЕНЮ</div>
+      <nav class="side-nav">
+        <button class="nav-link active" data-page="home"><span class="nav-icon">⌂</span> Обзор</button>
+        <button class="nav-link" data-page="levels"><span class="nav-icon">▦</span > Список уровней <span class="nav-count" id="level-count">12</span></button>
+        <button class="nav-link" data-page="players"><span class="nav-icon">♙</span> Рейтинг игроков</button>
+      </nav>
+      <div class="side-label side-label-spaced">СООБЩЕСТВО</div>
+      <nav class="side-nav">
+        <button class="nav-link" data-page="about"><span class="nav-icon">ⓘ</span> О проекте</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="status-dot"></div>
+        <div><b>EROGDPS</b><small>Рейтинг сообщества</small></div>
+        <span class="version">v0.3</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-brand" data-page="home"><span class="brand-mark">E</span><b>EROGDPS</b></button>
+        <div class="breadcrumb"><span>EROGDPS</span><i>/</i><b id="crumb">Обзор</b></div>
+        <div class="top-actions">
+          <span class="live-pill"><span></span> <b id="connection-status">ПОДКЛЮЧЕНИЕ К БАЗЕ…</b></span>
+          <button class="login-button" id="open-login" data-page="login">Войти</button><button class="icon-button" title="Панель модерации" data-page="admin">⚙</button>
+        </div>
+      </header>
+
+      <section id="page-home" class="page active">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> ЦЕНТР СООБЩЕСТВА</div>
+            <h1>Превзойди себя.<br><em>Оставь свой след.</em></h1>
+            <p>Изучай сложнейшие уровни, знакомься с лучшими игроками и следи за достижениями сообщества EROGDPS.</p>
+            <div class="hero-actions">
+              <button class="primary-button" data-page="levels" >Список уровней <span>↗</span></button>
+              <button class="secondary-button" data-page="players">Рейтинг игроков</button>
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="orb orb-one"></div><div class="orb orb-two"></div>
+            <div class="cube cube-back"></div><div class="cube cube-front"></div>
+            <div class="hero-ring"></div><div class="hero-cross">+</div>
+            <div class="hero-art-label">EROGDPS <span>///</span> LIST</div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>УРОВНЕЙ В СПИСКЕ</span><span class="stat-symbol purple">▦</span></div><strong id="stat-levels">12</strong><small>Уровни в списке сообщества</small></article>
+          <article class="stat-card"><div class="stat-top"><span>ИГРОКОВ</span><span class="stat-symbol blue">♙</span></div><strong id="stat-players">8</strong><small>Игроки с открытым профилем</small></article>
+          <article class="stat-card"><div class="stat-top"><span>РЕКОРД ОЧКОВ</span><span class="stat-symbol gold">✦</span></div><strong id="stat-score">2,450</strong><small>Наибольшее количество очков</small></article>
+        </div>
+
+        <div class="section-heading">
+          <div><div class="eyebrow">ЗАЛ СЛАВЫ</div><h2>Лучшие игроки</h2></div>
+          <button class="text-button" data-page="players">Открыть рейтинг <span>→</span></button>
+        </div>
+        <div class="panel table-panel">
+          <div class="table-head player-head"><span>МЕСТО</span><span>ИГРОК</span><span>ОЧКИ</span><span>ПРОФИЛЬ</span></div>
+          <div id="home-players"></div>
+        </div>
+
+        <div class="section-heading level-heading">
+          <div><div class="eyebrow">САМЫЕ СЛОЖНЫЕ ИСПЫТАНИЯ</div><h2>Избранные уровни</h2></div>
+          <button class="text-button" data-page="levels">Открыть список уровней <span>→</span></button>
+        </div>
+        <div class="featured-grid" id="featured-levels"></div>
+        <footer>© <span id="year"></span> EROGDPS List <span>•</span> Неофициальный проект сообщества</footer>
+      </section>
+
+      <section id="page-levels" class="page">
+        <div class="page-intro"><div class="eyebrow">РЕЙТИНГ СООБЩЕСТВА</div><h1><em>Список</em> уровней</h1><p>Порядок уровней определяется модераторами вручную. Указанная позиция отражает официальное место в списке сообщества.</p></div>
+        <div class="toolbar">
+          <label class="search-box"><span>⌕</span><input id="level-search" type="search" placeholder="Поиск уровней или создателей…"></label>
+          <select id="level-difficulty" aria-label="Фильтр по сложности"><option value="">Любая сложность</option><option>Extreme Demon</option><option>Insane Demon</option><option>Hard Demon</option><option>Medium Demon</option><option>Easy Demon</option></select>
+        </div>
+        <div class="panel table-panel">
+          <div class="table-head level-head"><span>МЕСТО</span><span>УРОВЕНЬ</span><span>СОЗДАТЕЛЬ</span><span>СЛОЖНОСТЬ</span><span>ID</span></div>
+          <div id="levels-list"></div>
+        </div>
+        <footer>© <span id="year2"></span> EROGDPS List <span>•</span> Неофициальный проект сообщества</footer>
+      </section>
+
+      <section id="page-players" class="page">
+        <div class="page-intro"><div class="eyebrow">РЕЙТИНГ СООБЩЕСТВА</div><h1><em>Рейтинг</em> игроков</h1><p>Зарабатывай очки, поднимайся в таблице лидеров и укрепляй свою репутацию в сообществе EROGDPS.</p></div>
+        <div class="ranking-highlight"><div><div class="eyebrow">ТЕКУЩИЙ ЛИДЕР</div><h2 id="leader-name">Nova</h2><p>Лидер рейтинга сообщества</p></div><div class="highlight-score"><strong id="leader-score">2,450</strong><span>ОЧКИ</span></div><div class="highlight-star">✦</div></div>
+        <div class="toolbar"><label class="search-box"><span>⌕</span><input id="player-search" type="search" placeholder="Поиск игроков…"></label><span class="sort-note">Сортировка по очкам · по убыванию</span></div>
+        <div class="panel table-panel">
+          <div class="table-head player-head"><span>МЕСТО</span><span>ИГРОК</span><span>ОЧКИ</span><span>ПРОФИЛЬ</span></div>
+          <div id="players-list"></div>
+        </div>
+        <footer>© <span id="year3"></span> EROGDPS List <span>•</span> Неофициальный проект сообщества</footer>
+      </section>
+
+      <section id="page-profile" class="page">
+        <button class="back-button" data-page="players">← Назад к рейтингу игроков</button>
+        <div id="profile-content"></div>
+      </section>
+
+      <section id="page-level-detail" class="page">
+        <button class="back-button" data-page="levels">← Назад к списку уровней</button>
+        <div id="level-detail-content"></div>
+      </section>
+
+      <section id="page-about" class="page">
+        <div class="page-intro"><div class="eyebrow">О ПРОЕКТЕ</div><h1>Одно сообщество.<br><em>Единый рейтинг.</em></h1><p>EROGDPS List — поддерживаемая сообществом площадка с рейтингом уровней и достижениями игроков.</p></div>
+        <div class="about-grid"><article class="info-card"><span class="info-icon">▦</span><h3>Ручной рейтинг уровней</h3><p>Модераторы самостоятельно определяют место каждого уровня. Порядок на сайте соответствует актуальному списку сообщества.</p></article><article class="info-card"><span class="info-icon">✦</span><h3>Рейтинг по очкам</h3><p>Рейтинг игроков рассчитывается на основе общего количества очков каждого игрока.</p></article><article class="info-card"><span class="info-icon">♙</span><h3>Профили игроков</h3><p>У каждого игрока может быть профиль с аватаром, ID, количеством очков, достижениями и пройденными уровнями.</p></article></div>
+        <footer>© <span id="year4"></span> EROGDPS List <span>•</span> Неофициальный проект сообщества</footer>
+      </section>
+
+      <section id="page-login" class="page">
+        <div class="login-wrap"><div class="login-card"><div class="login-mark">E</div><div class="eyebrow">ЗОНА МОДЕРАТОРА</div><h1>Вход в <em>аккаунт</em></h1><p>Войдите с аккаунтом модератора Supabase, чтобы управлять уровнями и игроками.</p><form id="login-form" class="login-form"><label>EMAIL<input name="email" type="email" autocomplete="username" placeholder="crgd20@gmail.com" required></label><label>ПАРОЛЬ<input name="password" type="password" autocomplete="current-password" placeholder="Пароль" required></label><button class="primary-button" type="submit">Войти</button><div id="login-error" class="login-error" role="alert"></div></form><button type="button" class="text-button" id="forgot-password">Забыли пароль?</button><div class="login-security">Доступ разрешён только аккаунтам, которым назначена роль модератора в базе данных.</div></div></div>
+      </section>
+
+      <section id="page-recovery" class="page">
+        <div class="login-wrap"><div class="login-card"><div class="login-mark">E</div><div class="eyebrow">ВОССТАНОВЛЕНИЕ ДОСТУПА</div><h1>Новый <em>пароль</em></h1><p>Введите новый пароль для аккаунта модератора.</p><form id="recovery-form" class="login-form"><label>НОВЫЙ ПАРОЛЬ<input name="password" type="password" autocomplete="new-password" minlength="8" placeholder="Не менее 8 символов" required></label><label>ПОВТОРИТЕ ПАРОЛЬ<input name="confirm" type="password" autocomplete="new-password" minlength="8" placeholder="Повторите пароль" required></label><button class="primary-button" type="submit">Сохранить пароль</button><div id="recovery-error" class="login-error" role="alert"></div></form></div></div>
+      </section>
+
+      <section id="page-admin" class="page">
+        <div class="page-intro"><div class="eyebrow">ЗОНА МОДЕРАТОРА</div><h1><em>Панель</em> модерации</h1><p>Управление уровнями и профилями игроков. Все изменения сохраняются в общей базе данных.</p></div>
+        <div class="notice"><b>Режим прототипа</b><span>Изменения сохраняются локально в браузере и не видны другим модераторам. Настоящие аккаунты, права доступа и общее хранилище появятся после подключения базы данных.</span></div>
+        <div class="admin-tabs"><button class="admin-tab active" data-admin-tab="players">Игроки</button><button class="admin-tab" data-admin-tab="levels">Уровни</button></div>
+        <div class="admin-toolbar"><h2 id="admin-title">Управление игроками</h2><div class="admin-actions"><span class="admin-user">Вы вошли как <b>Levkaaa</b></span><button class="secondary-button logout-button" id="logout" type="button">Выйти</button><button class="primary-button small" id="add-record">＋ Добавить игрока</button></div></div>
+        <div class="panel table-panel"><div id="admin-records"></div></div>
+        <div id="admin-form-wrap" class="modal-backdrop hidden">
+          <form id="admin-form" class="edit-modal">
+            <div class="modal-head"><div><div class="eyebrow">РЕДАКТОР ЗАПИСИ</div><h2 id="form-title">Добавить игрока</h2></div><button type="button" class="icon-button" id="close-modal">×</button></div>
+            <div id="form-fields" class="form-fields"></div>
+            <div class="modal-actions"><button type="button" class="secondary-button" id="cancel-modal">Отмена</button><button class="primary-button" type="submit">Сохранить изменения</button></div>
+          </form>
+        </div>
+        <footer>© <span id="year5"></span> EROGDPS List <span>•</span> Предпросмотр для модератора</footer>
+      </section>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
