@@ -200,6 +200,41 @@ $("#admin-form").addEventListener("submit",async e=>{
   closeEditor();renderAll();renderAdmin();
  }catch(err){alert("Не удалось сохранить запись: "+err.message)}
 });
+
+async function syncSeedData(){
+  // Обновляем и добавляем игроков
+  const playersUpsert = await db.from("players").upsert(seedPlayers);
+  if(playersUpsert.error) throw playersUpsert.error;
+
+  // Обновляем и добавляем уровни
+  const levelsUpsert = await db.from("levels").upsert(seedLevels);
+  if(levelsUpsert.error) throw levelsUpsert.error;
+
+  // Удаляем записи, которых нет в seed-массивах
+  for(const table of ["players","levels"]){
+    const seeds = table === "players" ? seedPlayers : seedLevels;
+
+    const {data,error} = await db.from(table).select("id");
+    if(error) throw error;
+
+    const keep = new Set(seeds.map(x => String(x.id)));
+    const extras = (data || []).filter(
+      x => !keep.has(String(x.id))
+    );
+
+    for(const item of extras){
+      const {error:deleteError} = await db
+        .from(table)
+        .delete()
+        .eq("id",item.id);
+
+      if(deleteError) throw deleteError;
+    }
+  }
+
+  await loadDatabase();
+}
+
 $("#open-login").addEventListener("click",()=>showPage(moderatorSession?"admin":"login"));
 function installExtraControls(){
   const heroActions=document.querySelector(".hero-actions");
