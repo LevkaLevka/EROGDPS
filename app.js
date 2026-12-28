@@ -1,21 +1,35 @@
 // Capture the recovery marker before Supabase processes and may clean the URL hash.
 const initialRecoveryHash = window.location.hash;
 const seedPlayers = [
- {id:101,name:"Player01",points:5000,avatar:"",role:"Player",joined:"2026",bio:"this is bio1",completions:["Level1","Level2","Level3"],hardest:"",verifiedLevels:[]},
- {id:102,name:"Player02",points:4000,avatar:"",role:"Player",joined:"2026",bio:"this is bio2",completions:["Level2","Level3","Level4"],hardest:"",verifiedLevels:[]},
- {id:103,name:"Player03",points:3000,avatar:"",role:"Player",joined:"2026",bio:"this is bio3",completions:["Level3","Level4","Level5"],hardest:"",verifiedLevels:[]},
- {id:104,name:"Player04",points:2000,avatar:"",role:"Player",joined:"2026",bio:"this is bio4",completions:["Level4","Level5","Level6"],hardest:"",verifiedLevels:[]},
- {id:105,name:"Player05",points:1000,avatar:"",role:"Player",joined:"2026",bio:"this is bio5",completions:["Level5","Level6","Level7"],hardest:"",verifiedLevels:[]},
+ {id:01,name:"a",points:5,avatar:"",role:"Player",joined:"2026",bio:"this is bio1",completions:[""],hardest:"",verifiedLevels:[""]},
+ {id:02,name:"b",points:4,avatar:"",role:"Player",joined:"2026",bio:"this is bio2",completions:[""],hardest:"",verifiedLevels:[""]},
+ {id:03,name:"c",points:3,avatar:"",role:"Player",joined:"2026",bio:"this is bio3",completions:[""],hardest:"",verifiedLevels:[""]},
+ {id:04,name:"b",points:2,avatar:"",role:"Player",joined:"2026",bio:"this is bio4",completions:[""],hardest:"",verifiedLevels:[""]},
+ {id:15,name:"e",points:1,avatar:"",role:"Player",joined:"2026",bio:"this is bio5",completions:[""],hardest:"",verifiedLevels:[""]},
 ];
+
+//{id:,name:" ",points:,avatar:"",role:"Player",joined:"2026",bio:"",completions:[""],hardest:"",verifiedLevels:[""]},
+
 const seedLevels = [
- {id:10001,name:"Level1",creator:"Creator1",difficulty:"Extreme Demon",position:1,description:"desc of Level1",verifier:"the verifier",banner:""},
- {id:10002,name:"Level2",creator:"Creator2",difficulty:"Extreme Demon",position:2,description:"desc of Level2",verifier:"the verifier",banner:""},
- {id:10003,name:"Level3",creator:"Creator3",difficulty:"Extreme Demon",position:3,description:"desc of Level3",verifier:"the verifier",banner:""},
- {id:10004,name:"Level4",creator:"Creator4",difficulty:"Insane Demon",position:4,description:"desc of Level4",verifier:"the verifier",banner:""},
- {id:10005,name:"Level5",creator:"Creator5",difficulty:"Hard Demon",position:5,description:"desc of Level5",verifier:"the verifier",banner:""},
- {id:10006,name:"Level6",creator:"Creator6",difficulty:"Medium Demon",position:6,description:"desc of Level6",verifier:"the verifier",banner:""},
- {id:10007,name:"Level7",creator:"Creator7",difficulty:"Easy Demon",position:7,description:"desc of Level7",verifier:"the verifier",banner:""},
+ {id:214,name:"Steam",creator:"Levkaaa",difficulty:"Extreme Demon",position:1,description:"",verifier:"Levkaaa",banner:""},
+ {id:207,name:"RNG BRUH",creator:"Bonkara",difficulty:"Extreme Demon",position:2,description:"",verifier:"Bonkara",banner:""},
+ {id:246,name:"super mario star",creator:"Bonkara",difficulty:"Extreme Demon",position:3,description:"",verifier:"Bonkara",banner:""},
+ {id:251,name:"Super Like",creator:"Bonkara",difficulty:"Hard Demon",position:4,description:"",verifier:"Bonkara",banner:""},
+ {id:248,name:"Tecno Circles",creator:"Snejniybarsik",difficulty:"Insane Demon",position:5,description:"",verifier:"Snejniybarsik",banner:""},
+ {id:198,name:"Atlas Circles",creator:"Snejniybarsik",difficulty:"Hard Demon",position:6,description:"",verifier:"Snejniybarsik",banner:""},
+ {id:238,name:"Thinking Space II",creator:"SWB",difficulty:"Insane Demon",position:7,description:"",verifier:"SWB",banner:""},
+ {id:268,name:"CT full",creator:"Snejniybarsik",difficulty:"Hard Demon",position:8,description:"",verifier:"Bonkara",banner:""},
+ {id:259,name:"Chingishan circles",creator:"Snejniybarsik",difficulty:"Medium Demon",position:9,description:"",verifier:"Snejniybarsik",banner:""},
+ {id:220,name:"Nightcapes",creator:"Snejniybarsik",difficulty:"Medium Demon",position:10,description:"",verifier:"Snejniybarsik",banner:""},
+ {id:191,name:"XLED",creator:"Snejniybarsik",difficulty:"Medium Demon",position:11,description:"",verifier:"Snejniybarsik",banner:""},
+ {id:190,name:"XLD",creator:"Snejniybarsik",difficulty:"Medium Demon",position:12,description:"",verifier:"Snejniybarsik",banner:""},
+ {id:139,name:"Every end",creator:"Erogdps",difficulty:"Medium Demon",position:13,description:"",verifier:"Erogdps",banner:""},
+ {id:115,name:"Tipical old demon",creator:"KeyPlay",difficulty:"Medium Demon",position:14,description:"",verifier:"KeyPlay",banner:""},
+ {id:146,name:"Every end 2",creator:"Keyplay",difficulty:"Insane Demon",position:15,description:"",verifier:"Keyplay",banner:""},
 ];
+
+//{id:,name:"",creator:"",difficulty:" Demon",position:,description:"",verifier:"",banner:""},
+
 const SUPABASE_URL = "https://gjchtvefktrbxtdoqivb.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_p9Xz1wi0kdpPqk_bu3zl5w_JDRE1ETj";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
