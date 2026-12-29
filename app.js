@@ -12,9 +12,9 @@ const seedPlayers = [
 //{ id:, name:" ", points:, avatar:"", role:"Player", joined:"2026", bio:"", completions:[""], hardest:"", verifiedLevels:[""] },
 
 const seedLevels = [
-  {id:214,name:"Steam",creator:"Levkaaa",difficulty:"Extreme Demon",position:1,description:"",verifier:"Levkaaa",banner:""},
-  {id:207,name:"RNG BRUH",creator:"Bonkara",difficulty:"Extreme Demon",position:2,description:"",verifier:"Bonkara",banner:""},
-  {id:246,name:"super mario star",creator:"Bonkara",difficulty:"Extreme Demon",position:3,description:"",verifier:"Bonkara",banner:""},
+  {id:214,name:"Steam",creator:"Levkaaa",difficulty:"Extreme Demon",position:1,description:"",verifier:"Levkaaa",banner:"https://imgur.com/SPLfcQV.png"},
+  {id:207,name:"RNG BRUH",creator:"Bonkara",difficulty:"Extreme Demon",position:2,description:"",verifier:"Bonkara",banner:"https://imgur.com/BlOP39u.png"},
+  {id:246,name:"super mario star",creator:"Bonkara",difficulty:"Extreme Demon",position:3,description:"",verifier:"Bonkara",banner:"https://imgur.com/8RterDz.png"},
   {id:251,name:"Super Like",creator:"Bonkara",difficulty:"Hard Demon",position:4,description:"",verifier:"Bonkara",banner:""},
   {id:248,name:"Tecno Circles",creator:"Snejniybarsik",difficulty:"Insane Demon",position:5,description:"",verifier:"Snejniybarsik",banner:""},
   {id:198,name:"Atlas Circles",creator:"Snejniybarsik",difficulty:"Hard Demon",position:6,description:"",verifier:"Snejniybarsik",banner:""},
