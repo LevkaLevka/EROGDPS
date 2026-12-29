@@ -1,11 +1,109 @@
 // Capture the recovery marker before Supabase processes and may clean the URL hash.
 const initialRecoveryHash = window.location.hash;
 const seedPlayers = [
- {id:01,name:"a",points:5,avatar:"",role:"Player",joined:"2026",bio:"this is bio1",completions:[""],hardest:"",verifiedLevels:[""]},
- {id:02,name:"b",points:4,avatar:"",role:"Player",joined:"2026",bio:"this is bio2",completions:[""],hardest:"",verifiedLevels:[""]},
- {id:03,name:"c",points:3,avatar:"",role:"Player",joined:"2026",bio:"this is bio3",completions:[""],hardest:"",verifiedLevels:[""]},
- {id:04,name:"b",points:2,avatar:"",role:"Player",joined:"2026",bio:"this is bio4",completions:[""],hardest:"",verifiedLevels:[""]},
- {id:15,name:"e",points:1,avatar:"",role:"Player",joined:"2026",bio:"this is bio5",completions:[""],hardest:"",verifiedLevels:[""]},
+  {
+    id: 1,
+    name: "Levkaaa",
+    points: 3650,
+    avatar: "",
+    role: "Player",
+    joined: "2026",
+    bio: "this is bio1",
+    completions: [
+      "Super Like",
+      "Tecno Circles",
+      "Atlas Circles",
+      "Thinking Space II",
+      "Chingishan circles",
+      "every end 2"
+    ],
+    hardest: "",
+    verifiedLevels: [
+      "Steam"
+    ]
+  },
+  {
+    id: 2,
+    name: "Snejniybarsik",
+    points: 2200,
+    avatar: "",
+    role: "Player",
+    joined: "2026",
+    bio: "this is bio2",
+    completions: [],
+    hardest: "",
+    verifiedLevels: [
+      "Tecno Circles",
+      "Atlas Circles",
+      "Chingishan circles",
+      "Nightcapes",
+      "XLED",
+      "XLD"
+    ]
+  },
+  {
+    id: 3,
+    name: "Bonkara",
+    points: 4250,
+    avatar: "",
+    role: "Player",
+    joined: "2026",
+    bio: "this is bio3",
+    completions: [
+      "Steam",
+      "Thinking Space II"
+    ],
+    hardest: "",
+    verifiedLevels: [
+      "RNG BRUH",
+      "super mario star",
+      "Super Like",
+      "CT full"
+    ]
+  },
+  {
+    id: 4,
+    name: "Keyplay",
+    points: 150,
+    avatar: "",
+    role: "Player",
+    joined: "2026",
+    bio: "this is bio4",
+    completions: [],
+    hardest: "",
+    verifiedLevels: [
+      "Tipical old demon",
+      "Every end 2"
+    ]
+  },
+  {
+    id: 5,
+    name: "Erogdps",
+    points: 150,
+    avatar: "",
+    role: "Player",
+    joined: "2026",
+    bio: "this is bio5",
+    completions: [],
+    hardest: "",
+    verifiedLevels: [
+      "Every end"
+    ]
+  },
+  {
+    id: 6,
+    name: "SWB",
+    points: 450,
+    avatar: "",
+    role: "Player",
+    joined: "2026",
+    bio: "this is bio6",
+    completions: [],
+    hardest: "",
+    verifiedLevels: [
+      "Thinking Space II"
+    ]
+  }
 ];
 
 //{id:,name:" ",points:,avatar:"",role:"Player",joined:"2026",bio:"",completions:[""],hardest:"",verifiedLevels:[""]},
