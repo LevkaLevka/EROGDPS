@@ -1,7 +1,7 @@
 // Capture the recovery marker before Supabase processes and may clean the URL hash.
 const initialRecoveryHash = window.location.hash;
 const seedPlayers = [
- {id:1,name:"Levkaaa",points:4450,avatar:"",role:"Admin",joined:"2026",bio:"the god",completions:["super mario star, Super Like","Tecno Circles","Atlas Circles","Thinking Space II","Chingishan circles","every end 2"],hardest:"Steam",verifiedLevels:["Steam"]},
+ {id:1,name:"Levkaaa",points:4490,avatar:"",role:"Admin",joined:"2026",bio:"the god",completions:["super mario star","Super Like","Tecno Circles","Atlas Circles","Thinking Space II","Chingishan circles","every end 2"],hardest:"Steam",verifiedLevels:["Steam"]},
  {id:2,name:"Snejniybarsik",points:2200,avatar:"",role:"Player",joined:"2026",bio:"",completions:[],hardest:"Tecno Circles",verifiedLevels:["Tecno Circles","Atlas Circles","Chingishan circles","Nightcapes","XLED","XLD"]},
  {id:3,name:"Bonkara",points:4250,avatar:"",role:"Player",joined:"2026",bio:"",completions:["Steam","Thinking Space II"],hardest:"Steam",verifiedLevels:["RNG BRUH","super mario star","Super Like","CT full"]},
  {id:4,name:"Keyplay",points:150,avatar:"",role:"Player",joined:"2026",bio:"",completions:[],hardest:"Tipical old demon",verifiedLevels:["Tipical old demon","Every end 2"]},
